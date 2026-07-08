@@ -1,0 +1,17 @@
+# Environment files
+.env
+.env.*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Backend Spring Boot
+backend/target/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
