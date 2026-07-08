@@ -12,6 +12,20 @@ export const rules = {
   minLength: (n, label) => (value) =>
     value && value.length < n ? `${label} must be at least ${n} characters` : null,
 
+  // Letters, spaces, apostrophes and hyphens only — catches someone typing
+  // digits or symbols into a name field (e.g. "Amina2" or "123").
+  lettersOnly: (label) => (value) =>
+    value && !/^[A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF '.-]*$/.test(value.trim())
+      ? `${label} can only contain letters, must start with a letter, and can't be just numbers`
+      : null,
+
+  // Digits, spaces, and the punctuation real phone numbers use (+, -, parentheses).
+  // Rejects letters typed into a phone field, still allows international formats.
+  phone: (label = "Phone number") => (value) =>
+    value && !/^[+]?[\d\s().-]{7,20}$/.test(value.trim())
+      ? `${label} must contain only numbers (e.g. +252 6xx xxx xxx)`
+      : null,
+
   integer: (label) => (value) =>
     value !== "" && value !== undefined && !/^-?\d+$/.test(String(value)) ? `${label} must be a whole number` : null,
 

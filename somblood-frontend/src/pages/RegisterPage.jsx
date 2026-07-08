@@ -16,10 +16,14 @@ export default function RegisterPage() {
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const fieldRefs = { fullName: useRef(null), email: useRef(null), password: useRef(null) };
+  const fieldRefs = {
+    fullName: useRef(null),
+    email: useRef(null),
+    password: useRef(null),
+  };
 
   const validationSchema = {
-    fullName: [rules.required("Full name")],
+    fullName: [rules.required("Full name"), rules.lettersOnly("Full name")],
     email: [rules.required("Email"), rules.email("Email")],
     password: [rules.required("Password"), rules.minLength(6, "Password")],
   };
@@ -53,12 +57,17 @@ export default function RegisterPage() {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-green-600">
             <ShieldCheck size={22} />
           </span>
-          <h1 className="mt-4 text-xl font-semibold text-ink-900">Account created</h1>
+          <h1 className="mt-4 text-xl font-semibold text-ink-900">
+            Account created
+          </h1>
           <p className="mt-2 text-sm text-ink-500">
-            An admin needs to approve your {role.toLowerCase()} account before you can log
-            in and complete your profile. This usually doesn't take long.
+            An admin needs to approve your {role.toLowerCase()} account before
+            you can log in and complete your profile. This usually doesn't take
+            long.
           </p>
-          <Link to="/login" className="btn-primary mt-6 w-full">Go to login</Link>
+          <Link to="/login" className="btn-primary mt-6 w-full">
+            Go to login
+          </Link>
         </div>
       </div>
     );
@@ -69,7 +78,9 @@ export default function RegisterPage() {
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-semibold text-ink-900">Join SomBlood</h1>
-          <p className="mt-1 text-sm text-ink-500">Create an account as a donor or a hospital.</p>
+          <p className="mt-1 text-sm text-ink-500">
+            Create an account as a donor or a hospital.
+          </p>
         </div>
 
         <div className="mb-6 grid grid-cols-2 gap-3">
@@ -77,28 +88,47 @@ export default function RegisterPage() {
             type="button"
             onClick={() => setRole("DONOR")}
             className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
-              role === "DONOR" ? "border-pulse-400 bg-pulse-50" : "border-ink-200 bg-white"
+              role === "DONOR"
+                ? "border-pulse-400 bg-pulse-50"
+                : "border-ink-200 bg-white"
             }`}
           >
-            <Droplet size={20} className={role === "DONOR" ? "text-pulse-500" : "text-ink-400"} />
-            <span className="text-sm font-semibold text-ink-800">I'm a donor</span>
+            <Droplet
+              size={20}
+              className={role === "DONOR" ? "text-pulse-500" : "text-ink-400"}
+            />
+            <span className="text-sm font-semibold text-ink-800">
+              I'm a donor
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setRole("HOSPITAL")}
             className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
-              role === "HOSPITAL" ? "border-pulse-400 bg-pulse-50" : "border-ink-200 bg-white"
+              role === "HOSPITAL"
+                ? "border-pulse-400 bg-pulse-50"
+                : "border-ink-200 bg-white"
             }`}
           >
-            <Hospital size={20} className={role === "HOSPITAL" ? "text-pulse-500" : "text-ink-400"} />
-            <span className="text-sm font-semibold text-ink-800">I'm a hospital</span>
+            <Hospital
+              size={20}
+              className={
+                role === "HOSPITAL" ? "text-pulse-500" : "text-ink-400"
+              }
+            />
+            <span className="text-sm font-semibold text-ink-800">
+              I'm a hospital
+            </span>
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="card space-y-4" noValidate>
           {error && <ErrorBanner error={error} />}
 
-          <FormField label={role === "HOSPITAL" ? "Contact full name" : "Full name"} error={fieldErrors.fullName}>
+          <FormField
+            label={role === "HOSPITAL" ? "Contact full name" : "Full name"}
+            error={fieldErrors.fullName}
+          >
             <input
               ref={fieldRefs.fullName}
               className={inputClass(fieldErrors.fullName)}
@@ -130,14 +160,23 @@ export default function RegisterPage() {
             />
           </FormField>
 
-          <button type="submit" disabled={loading} className="btn-primary w-full">
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full"
+          >
             {loading ? "Creating account…" : "Create account"}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-ink-500">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-pulse-600 hover:underline">Log in</Link>
+          <Link
+            to="/login"
+            className="font-semibold text-pulse-600 hover:underline"
+          >
+            Log in
+          </Link>
         </p>
       </div>
     </div>

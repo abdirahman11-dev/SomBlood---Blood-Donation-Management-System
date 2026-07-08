@@ -1,6 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { ShieldPlus } from "lucide-react";
-import { getUsers, setUserEnabled, deleteUser } from "../../services/userService";
+import {
+  getUsers,
+  setUserEnabled,
+  deleteUser,
+} from "../../services/userService";
 import { createAdmin } from "../../services/authService";
 import Loader from "../../components/Loader";
 import DataTable from "../../components/DataTable";
@@ -21,24 +25,39 @@ export default function AdminUsersPage() {
   const [confirmId, setConfirmId] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [adminForm, setAdminForm] = useState({ fullName: "", email: "", password: "" });
+  const [adminForm, setAdminForm] = useState({
+    fullName: "",
+    email: "",
+    password: "",
+  });
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
-  const fieldRefs = { fullName: useRef(null), email: useRef(null), password: useRef(null) };
+  const fieldRefs = {
+    fullName: useRef(null),
+    email: useRef(null),
+    password: useRef(null),
+  };
 
   const load = () => {
     setLoading(true);
     setError(null);
-    getUsers().then(({ data }) => setUsers(data)).catch(setError).finally(() => setLoading(false));
+    getUsers()
+      .then(({ data }) => setUsers(data))
+      .catch(setError)
+      .finally(() => setLoading(false));
   };
   useEffect(load, []);
 
   if (loading) return <Loader full />;
   if (error) return <ErrorBanner error={error} onRetry={load} />;
 
-  const filtered = users.filter((u) => `${u.fullName} ${u.email} ${u.role}`.toLowerCase().includes(search.toLowerCase()));
+  const filtered = users.filter((u) =>
+    `${u.fullName} ${u.email} ${u.role}`
+      .toLowerCase()
+      .includes(search.toLowerCase()),
+  );
 
   const runAction = (promise) => {
     setActionError(null);
@@ -46,7 +65,7 @@ export default function AdminUsersPage() {
   };
 
   const validationSchema = {
-    fullName: [rules.required("Full name")],
+    fullName: [rules.required("Full name"), rules.lettersOnly("Full name")],
     email: [rules.required("Email"), rules.email("Email")],
     password: [rules.required("Password"), rules.minLength(6, "Password")],
   };
@@ -64,7 +83,11 @@ export default function AdminUsersPage() {
 
     setSaving(true);
     try {
-      await createAdmin(adminForm.fullName, adminForm.email, adminForm.password);
+      await createAdmin(
+        adminForm.fullName,
+        adminForm.email,
+        adminForm.password,
+      );
       setAdminModalOpen(false);
       setAdminForm({ fullName: "", email: "", password: "" });
       setFieldErrors({});
@@ -79,7 +102,13 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="max-w-sm flex-1"><SearchBar value={search} onChange={setSearch} placeholder="Search users…" /></div>
+        <div className="max-w-sm flex-1">
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search users…"
+          />
+        </div>
         <button onClick={() => setAdminModalOpen(true)} className="btn-primary">
           <ShieldPlus size={16} /> New admin
         </button>
@@ -91,18 +120,53 @@ export default function AdminUsersPage() {
         columns={[
           { key: "fullName", header: "Name" },
           { key: "email", header: "Email" },
-          { key: "role", header: "Role", render: (u) => <Badge value="false">{(u.role || "").replace("ROLE_", "")}</Badge> },
-          { key: "enabled", header: "Status", render: (u) => <Badge value={u.enabled ? "true" : "false"}>{u.enabled ? "Approved" : "Pending"}</Badge> },
-          { key: "createdAt", header: "Joined", render: (u) => formatDate(u.createdAt) },
           {
-            key: "actions", header: "", render: (u) => (
+            key: "role",
+            header: "Role",
+            render: (u) => (
+              <Badge value="false">{(u.role || "").replace("ROLE_", "")}</Badge>
+            ),
+          },
+          {
+            key: "enabled",
+            header: "Status",
+            render: (u) => (
+              <Badge value={u.enabled ? "true" : "false"}>
+                {u.enabled ? "Approved" : "Pending"}
+              </Badge>
+            ),
+          },
+          {
+            key: "createdAt",
+            header: "Joined",
+            render: (u) => formatDate(u.createdAt),
+          },
+          {
+            key: "actions",
+            header: "",
+            render: (u) => (
               <div className="flex gap-2">
                 {!u.enabled ? (
-                  <button onClick={() => runAction(setUserEnabled(u.id, true))} className="btn-ghost text-xs text-green-600">Approve</button>
+                  <button
+                    onClick={() => runAction(setUserEnabled(u.id, true))}
+                    className="btn-ghost text-xs text-green-600"
+                  >
+                    Approve
+                  </button>
                 ) : (
-                  <button onClick={() => runAction(setUserEnabled(u.id, false))} className="btn-ghost text-xs text-amber-600">Disable</button>
+                  <button
+                    onClick={() => runAction(setUserEnabled(u.id, false))}
+                    className="btn-ghost text-xs text-amber-600"
+                  >
+                    Disable
+                  </button>
                 )}
-                <button onClick={() => setConfirmId(u.id)} className="btn-ghost text-xs text-pulse-600">Delete</button>
+                <button
+                  onClick={() => setConfirmId(u.id)}
+                  className="btn-ghost text-xs text-pulse-600"
+                >
+                  Delete
+                </button>
               </div>
             ),
           },
@@ -111,27 +175,60 @@ export default function AdminUsersPage() {
         emptyLabel="No users found."
       />
 
-      <Modal open={adminModalOpen} onClose={() => { setAdminModalOpen(false); setFieldErrors({}); }} title="Create a new admin account">
+      <Modal
+        open={adminModalOpen}
+        onClose={() => {
+          setAdminModalOpen(false);
+          setFieldErrors({});
+        }}
+        title="Create a new admin account"
+      >
         <form onSubmit={handleCreateAdmin} className="space-y-4" noValidate>
           {submitError && <ErrorBanner error={submitError} />}
 
           <FormField label="Full name" error={fieldErrors.fullName}>
-            <input ref={fieldRefs.fullName} className={inputClass(fieldErrors.fullName)} value={adminForm.fullName}
-              onChange={(e) => setAdminForm({ ...adminForm, fullName: e.target.value })} />
+            <input
+              ref={fieldRefs.fullName}
+              className={inputClass(fieldErrors.fullName)}
+              value={adminForm.fullName}
+              onChange={(e) =>
+                setAdminForm({ ...adminForm, fullName: e.target.value })
+              }
+            />
           </FormField>
 
           <FormField label="Email" error={fieldErrors.email}>
-            <input ref={fieldRefs.email} type="email" className={inputClass(fieldErrors.email)} value={adminForm.email}
-              onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} />
+            <input
+              ref={fieldRefs.email}
+              type="email"
+              className={inputClass(fieldErrors.email)}
+              value={adminForm.email}
+              onChange={(e) =>
+                setAdminForm({ ...adminForm, email: e.target.value })
+              }
+            />
           </FormField>
 
           <FormField label="Password" error={fieldErrors.password}>
-            <input ref={fieldRefs.password} type="password" className={inputClass(fieldErrors.password)} value={adminForm.password}
-              onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })} />
+            <input
+              ref={fieldRefs.password}
+              type="password"
+              className={inputClass(fieldErrors.password)}
+              value={adminForm.password}
+              onChange={(e) =>
+                setAdminForm({ ...adminForm, password: e.target.value })
+              }
+            />
           </FormField>
 
-          <p className="text-xs text-ink-400">This account is enabled immediately — no approval step.</p>
-          <button type="submit" disabled={saving} className="btn-primary w-full">
+          <p className="text-xs text-ink-400">
+            This account is enabled immediately — no approval step.
+          </p>
+          <button
+            type="submit"
+            disabled={saving}
+            className="btn-primary w-full"
+          >
             {saving ? "Creating…" : "Create admin"}
           </button>
         </form>

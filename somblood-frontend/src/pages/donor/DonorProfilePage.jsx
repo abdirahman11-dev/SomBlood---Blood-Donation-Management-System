@@ -14,7 +14,12 @@ export default function DonorProfilePage() {
   const [bloodTypes, setBloodTypes] = useState([]);
   const [lookupError, setLookupError] = useState(null);
   const [form, setForm] = useState({
-    bloodTypeId: "", cityId: "", phone: "", gender: "MALE", dateOfBirth: "", address: "",
+    bloodTypeId: "",
+    cityId: "",
+    phone: "",
+    gender: "MALE",
+    dateOfBirth: "",
+    address: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -31,7 +36,10 @@ export default function DonorProfilePage() {
   const loadLookups = () => {
     setLookupError(null);
     Promise.all([getCities(), getBloodTypes()])
-      .then(([c, b]) => { setCities(c.data); setBloodTypes(b.data); })
+      .then(([c, b]) => {
+        setCities(c.data);
+        setBloodTypes(b.data);
+      })
       .catch(setLookupError);
   };
 
@@ -40,7 +48,8 @@ export default function DonorProfilePage() {
   useEffect(() => {
     if (profile) {
       setForm({
-        bloodTypeId: bloodTypes.find((b) => b.type === profile.bloodType)?.id ?? "",
+        bloodTypeId:
+          bloodTypes.find((b) => b.type === profile.bloodType)?.id ?? "",
         cityId: cities.find((c) => c.name === profile.city)?.id ?? "",
         phone: profile.phone ?? "",
         gender: profile.gender ?? "MALE",
@@ -51,13 +60,17 @@ export default function DonorProfilePage() {
   }, [profile, cities, bloodTypes]);
 
   if (loading) return <Loader full />;
-  if (profileError) return <ErrorBanner error={profileError} onRetry={refresh} />;
+  if (profileError)
+    return <ErrorBanner error={profileError} onRetry={refresh} />;
 
   const validationSchema = {
     bloodTypeId: [rules.required("Blood type")],
     cityId: [rules.required("City")],
-    phone: [rules.required("Phone number")],
-    dateOfBirth: [rules.required("Date of birth"), rules.pastDate("Date of birth")],
+    phone: [rules.required("Phone number"), rules.phone("Phone number")],
+    dateOfBirth: [
+      rules.required("Date of birth"),
+      rules.pastDate("Date of birth"),
+    ],
   };
 
   const handleSubmit = async (e) => {
@@ -73,7 +86,11 @@ export default function DonorProfilePage() {
     }
 
     setSaving(true);
-    const payload = { ...form, bloodTypeId: Number(form.bloodTypeId), cityId: Number(form.cityId) };
+    const payload = {
+      ...form,
+      bloodTypeId: Number(form.bloodTypeId),
+      cityId: Number(form.cityId),
+    };
     try {
       if (profile) {
         await updateDonor(profile.id, payload);
@@ -96,15 +113,23 @@ export default function DonorProfilePage() {
           <UserCircle size={20} />
         </span>
         <div>
-          <h1 className="text-lg font-semibold text-ink-900">{profile ? "Edit your profile" : "Complete your profile"}</h1>
-          <p className="text-sm text-ink-500">Accurate details help hospitals match you faster.</p>
+          <h1 className="text-lg font-semibold text-ink-900">
+            {profile ? "Edit your profile" : "Complete your profile"}
+          </h1>
+          <p className="text-sm text-ink-500">
+            Accurate details help hospitals match you faster.
+          </p>
         </div>
       </div>
 
       {lookupError && <ErrorBanner error={lookupError} onRetry={loadLookups} />}
 
       <form onSubmit={handleSubmit} className="card mt-4 space-y-4" noValidate>
-        {message && <p className="rounded-xl bg-ink-50 px-4 py-2.5 text-sm text-ink-700">{message}</p>}
+        {message && (
+          <p className="rounded-xl bg-ink-50 px-4 py-2.5 text-sm text-ink-700">
+            {message}
+          </p>
+        )}
         {submitError && <ErrorBanner error={submitError} />}
 
         <div className="grid grid-cols-2 gap-4">
@@ -113,10 +138,16 @@ export default function DonorProfilePage() {
               ref={fieldRefs.bloodTypeId}
               className={inputClass(fieldErrors.bloodTypeId)}
               value={form.bloodTypeId}
-              onChange={(e) => setForm({ ...form, bloodTypeId: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, bloodTypeId: e.target.value })
+              }
             >
               <option value="">Select</option>
-              {bloodTypes.map((b) => <option key={b.id} value={b.id}>{b.type}</option>)}
+              {bloodTypes.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.type}
+                </option>
+              ))}
             </select>
           </FormField>
 
@@ -128,7 +159,11 @@ export default function DonorProfilePage() {
               onChange={(e) => setForm({ ...form, cityId: e.target.value })}
             >
               <option value="">Select</option>
-              {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {cities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
             </select>
           </FormField>
         </div>
@@ -145,7 +180,11 @@ export default function DonorProfilePage() {
 
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Gender">
-            <select className="input" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
+            <select
+              className="input"
+              value={form.gender}
+              onChange={(e) => setForm({ ...form, gender: e.target.value })}
+            >
               <option value="MALE">Male</option>
               <option value="FEMALE">Female</option>
             </select>
@@ -157,14 +196,20 @@ export default function DonorProfilePage() {
               type="date"
               className={inputClass(fieldErrors.dateOfBirth)}
               value={form.dateOfBirth}
-              onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, dateOfBirth: e.target.value })
+              }
             />
           </FormField>
         </div>
 
         <FormField label="Address (optional)">
-          <input className="input" value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="District, street" />
+          <input
+            className="input"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            placeholder="District, street"
+          />
         </FormField>
 
         <button type="submit" disabled={saving} className="btn-primary w-full">

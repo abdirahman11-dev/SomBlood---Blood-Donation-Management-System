@@ -1,7 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { Hospital } from "lucide-react";
 import { useHospitalProfile } from "./HospitalProfileContext";
-import { createHospitalProfile, updateHospital } from "../../services/hospitalService";
+import {
+  createHospitalProfile,
+  updateHospital,
+} from "../../services/hospitalService";
 import { getCities } from "../../services/lookupService";
 import Loader from "../../components/Loader";
 import ErrorBanner from "../../components/ErrorBanner";
@@ -9,10 +12,21 @@ import FormField, { inputClass } from "../../components/FormField";
 import { validate, rules } from "../../utils/validators";
 
 export default function HospitalProfilePage() {
-  const { profile, loading, error: profileError, refresh } = useHospitalProfile();
+  const {
+    profile,
+    loading,
+    error: profileError,
+    refresh,
+  } = useHospitalProfile();
   const [cities, setCities] = useState([]);
   const [lookupError, setLookupError] = useState(null);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", cityId: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
+    cityId: "",
+  });
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -27,14 +41,18 @@ export default function HospitalProfilePage() {
 
   const loadCities = () => {
     setLookupError(null);
-    getCities().then(({ data }) => setCities(data)).catch(setLookupError);
+    getCities()
+      .then(({ data }) => setCities(data))
+      .catch(setLookupError);
   };
   useEffect(loadCities, []);
 
   useEffect(() => {
     if (profile) {
       setForm({
-        name: profile.name, email: profile.email, phone: profile.phone,
+        name: profile.name,
+        email: profile.email,
+        phone: profile.phone,
         address: profile.address ?? "",
         cityId: cities.find((c) => c.name === profile.city)?.id ?? "",
       });
@@ -42,12 +60,13 @@ export default function HospitalProfilePage() {
   }, [profile, cities]);
 
   if (loading) return <Loader full />;
-  if (profileError) return <ErrorBanner error={profileError} onRetry={refresh} />;
+  if (profileError)
+    return <ErrorBanner error={profileError} onRetry={refresh} />;
 
   const validationSchema = {
-    name: [rules.required("Hospital name")],
+    name: [rules.required("Hospital name"), rules.lettersOnly("Hospital name")],
     email: [rules.required("Email"), rules.email("Email")],
-    phone: [rules.required("Phone")],
+    phone: [rules.required("Phone"), rules.phone("Phone")],
     cityId: [rules.required("City")],
   };
 
@@ -84,43 +103,79 @@ export default function HospitalProfilePage() {
           <Hospital size={20} />
         </span>
         <div>
-          <h1 className="text-lg font-semibold text-ink-900">{profile ? "Edit hospital profile" : "Register your hospital"}</h1>
-          <p className="text-sm text-ink-500">This is what donors and admins will see.</p>
+          <h1 className="text-lg font-semibold text-ink-900">
+            {profile ? "Edit hospital profile" : "Register your hospital"}
+          </h1>
+          <p className="text-sm text-ink-500">
+            This is what donors and admins will see.
+          </p>
         </div>
       </div>
 
       {lookupError && <ErrorBanner error={lookupError} onRetry={loadCities} />}
 
       <form onSubmit={handleSubmit} className="card mt-4 space-y-4" noValidate>
-        {message && <p className="rounded-xl bg-ink-50 px-4 py-2.5 text-sm text-ink-700">{message}</p>}
+        {message && (
+          <p className="rounded-xl bg-ink-50 px-4 py-2.5 text-sm text-ink-700">
+            {message}
+          </p>
+        )}
         {submitError && <ErrorBanner error={submitError} />}
 
         <FormField label="Hospital name" error={fieldErrors.name}>
-          <input ref={fieldRefs.name} className={inputClass(fieldErrors.name)} value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Banadir Hospital" />
+          <input
+            ref={fieldRefs.name}
+            className={inputClass(fieldErrors.name)}
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            placeholder="Banadir Hospital"
+          />
         </FormField>
 
         <FormField label="Hospital email" error={fieldErrors.email}>
-          <input ref={fieldRefs.email} type="email" className={inputClass(fieldErrors.email)} value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="contact@hospital.so" />
+          <input
+            ref={fieldRefs.email}
+            type="email"
+            className={inputClass(fieldErrors.email)}
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="contact@hospital.so"
+          />
         </FormField>
 
         <FormField label="Phone" error={fieldErrors.phone}>
-          <input ref={fieldRefs.phone} className={inputClass(fieldErrors.phone)} value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+252 6xx xxx xxx" />
+          <input
+            ref={fieldRefs.phone}
+            className={inputClass(fieldErrors.phone)}
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            placeholder="+252 6xx xxx xxx"
+          />
         </FormField>
 
         <FormField label="City" error={fieldErrors.cityId}>
-          <select ref={fieldRefs.cityId} className={inputClass(fieldErrors.cityId)} value={form.cityId}
-            onChange={(e) => setForm({ ...form, cityId: e.target.value })}>
+          <select
+            ref={fieldRefs.cityId}
+            className={inputClass(fieldErrors.cityId)}
+            value={form.cityId}
+            onChange={(e) => setForm({ ...form, cityId: e.target.value })}
+          >
             <option value="">Select</option>
-            {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {cities.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </FormField>
 
         <FormField label="Address (optional)">
-          <input className="input" value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="District, street" />
+          <input
+            className="input"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            placeholder="District, street"
+          />
         </FormField>
 
         <button type="submit" disabled={saving} className="btn-primary w-full">
