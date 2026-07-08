@@ -22,7 +22,8 @@ public class Donor {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @JoinColumn(name = "user_id", nullable = false, unique = true,
+            foreignKey = @ForeignKey(name = "fk_donor_user"))
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)

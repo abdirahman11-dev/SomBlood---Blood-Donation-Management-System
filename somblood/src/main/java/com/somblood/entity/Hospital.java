@@ -20,7 +20,8 @@ public class Hospital {
 
     // Linked to the User account (ROLE_HOSPITAL) that manages this hospital
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @JoinColumn(name = "user_id", nullable = false, unique = true,
+            foreignKey = @ForeignKey(name = "fk_hospital_user"))
     private User user;
 
     @Column(nullable = false)
