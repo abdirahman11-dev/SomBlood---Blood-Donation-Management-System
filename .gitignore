@@ -1,13 +1,12 @@
 # Environment files
 .env
-.env.*
 
 # Frontend
-frontend/node_modules/
+somblood-frontend/node_modules/
 frontend/dist/
 
 # Backend Spring Boot
-backend/target/
+somblood/target/
 
 # IDE
 .idea/
