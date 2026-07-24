@@ -46,7 +46,7 @@ export default function AdminOverview() {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-5 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total donors" value={data.donors.length} icon={Droplet} />
         <StatCard label="Total hospitals" value={data.hospitals.length} icon={Hospital} accent="ink" />
         <StatCard label="Open requests" value={openRequests.length} icon={Siren} accent="amber" />

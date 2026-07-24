@@ -53,7 +53,7 @@ export default function HospitalOverview() {
   return (
     <div className="space-y-8">
       {secondaryError && <ErrorBanner error={secondaryError} />}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Open requests" value={openCount} icon={Siren} />
         <StatCard label="Total units in stock" value={totalUnits} icon={Boxes} accent="ink" />
         <StatCard label="Blood types tracked" value={inventory.length} icon={Droplets} accent="amber" />

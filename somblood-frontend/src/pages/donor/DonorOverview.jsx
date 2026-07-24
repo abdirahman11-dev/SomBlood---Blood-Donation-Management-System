@@ -62,7 +62,7 @@ export default function DonorOverview() {
   return (
     <div className="space-y-8">
       {secondaryError && <ErrorBanner error={secondaryError} />}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Blood type" value={profile.bloodType} icon={Droplet} />
         <StatCard label="Total donations" value={history.length} icon={ShieldCheck} accent="ink" />
         <StatCard
